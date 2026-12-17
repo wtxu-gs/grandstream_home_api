@@ -1,6 +1,6 @@
 # Grandstream Home API
 
-Python API library for Grandstream GDS372X/GSC356X (Door Access Devices) and GNS5004X (NAS) devices.
+Python API library for Grandstream GDS372X/GDS373X/GSC356X (Door Access Devices) and GNS5004X (NAS) devices.
 
 ## Installation
 
@@ -81,7 +81,7 @@ if api.login():
 
 ## Supported Devices
 
-- **GDS372X/GSC356X Series**
+- **GDS372X/GDS373X/GSC356X Series**
 - **GNS5004X Series**
 
 ## License
