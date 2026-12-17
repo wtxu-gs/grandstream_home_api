@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.10] - 2026-12-17
+
+### Added
+- `parse_notification()` splitting a raw GDS/GSC webhook notification into `(kind, event)` pairs
+- `parse_alarm_event()` and `parse_biz_events()` building the access, alert and business event payloads
+- `parse_di_level()` reading the reported logical level of a digital input
+- `ALERT_TYPE_SLUGS` and `ACCESS_TYPE_SLUGS` mapping the firmware codes to stable slugs
+- `DEVICE_CAPABILITIES` with the hardware feature flags per product model
+- `DEVICE_TYPE_FLAG_OVERRIDES` with the capability flags forced by the device type
+- `DI_MODE_SLUGS`, `DI_ACTIVE_LEVEL`, `DI_INPUT_IDS`, `QUICK_KEY_IDS` and the `BIZ_TYPE_*` protocol constants
+
+### Changed
+- Bump version to 0.1.10
+
 ## [0.1.7] - 2026-08-06
 
 ### Added

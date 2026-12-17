@@ -33,6 +33,32 @@ if api.login():
     rtsp_url = api.get_rtsp_url()
 ```
 
+### GDS/GSC Events
+
+`parse_notification()` turns a raw webhook notification into `(kind, event)` pairs:
+
+```python
+from grandstream_home_api import parse_notification
+
+for kind, event in parse_notification(payload):
+    print(kind, event["description"])
+```
+
+The firmware code tables and the device capability model are exported as well, so
+a consumer does not have to hardcode them:
+
+```python
+from grandstream_home_api import (
+    ACCESS_TYPE_SLUGS,
+    ALERT_TYPE_SLUGS,
+    DEVICE_CAPABILITIES,
+    DEVICE_TYPE_FLAG_OVERRIDES,
+)
+
+features = dict(DEVICE_CAPABILITIES["GDS3725"])
+features.update(DEVICE_TYPE_FLAG_OVERRIDES["GDS"])
+```
+
 ### GNS NAS
 
 ```python

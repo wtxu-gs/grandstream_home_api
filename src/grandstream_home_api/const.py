@@ -54,3 +54,51 @@ GDS_TIMEOUT_CONNECT = 5
 GDS_TIMEOUT_READ = 30
 GDS_TIMEOUT_SOCKET_CHECK = 2
 GNS_DEFAULT_TIMEOUT = 20
+
+# Webhook notification categories reported by GDS/GSC devices
+EVENT_TYPE_ALERT: Final[Literal["alert"]] = "alert"
+EVENT_TYPE_ACCESS: Final[Literal["access"]] = "access"
+EVENT_TYPE_BIZ: Final[Literal["biz"]] = "biz"
+
+# Business event types reported inside a "biz" notification
+BIZ_TYPE_DOORBELL: Final[str] = "1"
+BIZ_TYPE_ADMIN_KEY: Final[str] = "2"
+BIZ_TYPE_QUICK_KEY: Final[str] = "3"
+BIZ_TYPE_DI_STATE: Final[str] = "4"
+
+# Field names used by the firmware in biz notifications
+FIELD_BIZ_TYPE: Final[str] = "bizType"
+FIELD_DETAIL_MAP: Final[str] = "detailMap"
+FIELD_QUICK_KEY_ID: Final[str] = "quickKeyId"
+FIELD_DI_INPUT_ID: Final[str] = "diInputId"
+FIELD_DI_MODE: Final[str] = "diMode"
+FIELD_DI_EVENT_STATE: Final[str] = "diEventState"
+
+# Field names used by the firmware in access and alert notifications
+FIELD_ACCESS_TYPE: Final[str] = "accessType"
+FIELD_ALERT_TYPE: Final[str] = "alertType"
+
+# Digital input channels and dedicated quick keys reported by devices
+DI_INPUT_IDS: Final[tuple[int, ...]] = (1, 2, 3)
+QUICK_KEY_IDS: Final[tuple[int, ...]] = (1, 2, 3, 4)
+
+# Digital input modes and their active level semantics
+DI_MODE_ALARM: Final[int] = 1
+DI_MODE_OPEN_SIGNAL: Final[int] = 2
+DI_MODE_DOOR_STATE: Final[int] = 4
+DI_MODE_DOORBELL_CALL: Final[int] = 5
+DI_ACTIVE_LEVEL: Final[dict[int, int]] = {
+    DI_MODE_ALARM: 1,
+    DI_MODE_OPEN_SIGNAL: 1,
+    DI_MODE_DOOR_STATE: 0,
+    DI_MODE_DOORBELL_CALL: 1,
+}
+DI_TRIGGER_MODE_NORMALLY_CLOSED: Final[int] = 1
+
+# Semantic names of the digital input wiring modes
+DI_MODE_SLUGS: Final[dict[str, int]] = {
+    "alarm": DI_MODE_ALARM,
+    "open_signal": DI_MODE_OPEN_SIGNAL,
+    "door_sensor": DI_MODE_DOOR_STATE,
+    "doorbell": DI_MODE_DOORBELL_CALL,
+}
