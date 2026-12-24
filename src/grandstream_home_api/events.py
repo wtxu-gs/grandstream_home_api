@@ -54,7 +54,7 @@ ALARM_DESCRIPTIONS: dict[str, str] = {
     "17": "Remote unlock with wrong password alarm",
     "18": "Insufficient power alarm",
     "19": "Safe room alarm",
-    "20": "Door close timeout alarm",
+    "20": "Door open timeout alarm",
     "21": "Backend admin continuous authentication failure alarm",
 }
 
@@ -160,13 +160,15 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_bluetooth": True,
         "has_nfc": True,
         "has_rfid": True,
-        "has_duress_alarm": True,
+        "has_duress_alarm": False,
         "has_anti_tamper": True,
-        "has_person_stay_alarm": True,
+        "has_person_stay_alarm": False,
         "has_security_mode": True,
         "has_password_unlock": False,
         "has_face_recognition": False,
-        "has_admin_auth_failure_alarm": True,
+        "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": False,
     },
     "GDS3725": {
         "has_doorbell_key": True,
@@ -184,6 +186,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": True,
         "has_face_recognition": False,
         "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GDS3726": {
         "has_doorbell_key": True,
@@ -201,6 +205,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": False,
         "has_face_recognition": False,
         "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GDS3726Q": {
         "has_doorbell_key": False,
@@ -218,6 +224,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": False,
         "has_face_recognition": False,
         "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GDS3727": {
         "has_doorbell_key": True,
@@ -235,6 +243,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": False,
         "has_face_recognition": False,
         "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GDS3730": {
         "has_doorbell_key": True,
@@ -252,6 +262,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": True,
         "has_face_recognition": True,
         "has_admin_auth_failure_alarm": True,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GDS3732": {
         "has_doorbell_key": True,
@@ -269,6 +281,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": True,
         "has_face_recognition": True,
         "has_admin_auth_failure_alarm": True,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GSC3560": {
         "has_doorbell_key": False,
@@ -286,6 +300,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": False,
         "has_face_recognition": False,
         "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
     "GSC3565": {
         "has_doorbell_key": False,
@@ -303,6 +319,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_password_unlock": False,
         "has_face_recognition": False,
         "has_admin_auth_failure_alarm": False,
+        "has_abnormal_sound_alarm": False,
+        "has_sd_card": True,
     },
 }
 
@@ -324,6 +342,9 @@ DEFAULT_DEVICE_FEATURES: dict[str, bool] = {
     "has_password_unlock": True,
     "has_face_recognition": True,
     "has_admin_auth_failure_alarm": True,
+    # No device firmware reports abnormal sound alarms yet, enable per model once supported
+    "has_abnormal_sound_alarm": False,
+    "has_sd_card": True,
 }
 
 # Capability flags forced by the device type, regardless of the product model.
@@ -357,7 +378,7 @@ DEVICE_TYPE_FLAG_OVERRIDES: dict[str, dict[str, bool]] = {
 DEVICE_UI_FEATURES: dict[str, dict[str, Any]] = {
     "GDS3722": {
         "door_count": 1,
-        "has_rtsp": True,
+        "has_rtsp": False,
         "has_touch_pass": False,
         "has_power_alert": False,
         "has_sip_call": False,

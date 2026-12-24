@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.12] - 2026-12-24
+
+### Added
+- `has_abnormal_sound_alarm` and `has_sd_card` capability flags in `DEVICE_CAPABILITIES` for every model and in `DEFAULT_DEVICE_FEATURES`
+- `has_abnormal_sound_alarm` is False for all models and the default: no device firmware reports abnormal sound alarms yet, enable it per model once a revision supports it
+
+### Changed
+- The GDS3722 capability table now matches its hardware: no RTSP camera, and no duress, person stay or backend administrator authentication failure alarms
+- Reworded the alarm code 20 label from "Door close timeout alarm" to "Door open timeout alarm", matching its remained-open-too-long meaning
+
 ## [0.1.11] - 2026-12-23
 
 ### Added
