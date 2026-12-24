@@ -8,6 +8,7 @@ this package.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import UTC, datetime
 import logging
 from typing import Any
@@ -20,6 +21,7 @@ from grandstream_home_api.const import (
     DEVICE_TYPE_GDS,
     DEVICE_TYPE_GSC,
     DI_MODE_DOORBELL_CALL,
+    DI_TRIGGER_MODE_NORMALLY_OPEN,
     EVENT_TYPE_ACCESS,
     EVENT_TYPE_ALERT,
     EVENT_TYPE_BIZ,
@@ -29,6 +31,7 @@ from grandstream_home_api.const import (
     FIELD_DETAIL_MAP,
     FIELD_DI_EVENT_STATE,
     FIELD_DI_MODE,
+    FIELD_DI_TRIGGER_MODE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -148,6 +151,23 @@ NOTIFICATION_ALARM = "alarm"
 # The flags describe hardware, the trigger names they map to live in the
 # integration so this library stays free of Home Assistant concepts.
 DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
+    "GDS3722": {
+        "has_doorbell_key": False,
+        "has_admin_key": False,
+        "has_quick_key": False,
+        "has_di_3": False,
+        "has_qr_code_unlock": False,
+        "has_bluetooth": True,
+        "has_nfc": True,
+        "has_rfid": True,
+        "has_duress_alarm": True,
+        "has_anti_tamper": True,
+        "has_person_stay_alarm": True,
+        "has_security_mode": True,
+        "has_password_unlock": False,
+        "has_face_recognition": False,
+        "has_admin_auth_failure_alarm": True,
+    },
     "GDS3725": {
         "has_doorbell_key": True,
         "has_admin_key": True,
@@ -331,6 +351,101 @@ DEVICE_TYPE_FLAG_OVERRIDES: dict[str, dict[str, bool]] = {
     },
 }
 
+# Product model -> hardware layout: how many doors and digital inputs a device
+# has, and whether it offers an RTSP stream, touch pass, a power supply alert or
+# SIP calling. These values size entities instead of gating an event type.
+DEVICE_UI_FEATURES: dict[str, dict[str, Any]] = {
+    "GDS3722": {
+        "door_count": 1,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": False,
+    },
+    "GDS3725": {
+        "door_count": 2,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": True,
+    },
+    "GDS3726": {
+        "door_count": 2,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": True,
+    },
+    "GDS3726Q": {
+        "door_count": 2,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": True,
+    },
+    "GDS3727": {
+        "door_count": 1,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": True,
+    },
+    "GDS3730": {
+        "door_count": 2,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": True,
+    },
+    "GDS3732": {
+        "door_count": 2,
+        "has_rtsp": True,
+        "has_touch_pass": False,
+        "has_power_alert": False,
+        "has_sip_call": True,
+    },
+    "GSC3560": {
+        "door_count": 2,
+        "has_rtsp": False,
+        "has_touch_pass": False,
+        "has_power_alert": True,
+        "has_sip_call": True,
+    },
+    "GSC3565": {
+        "door_count": 2,
+        "has_rtsp": False,
+        "has_touch_pass": False,
+        "has_power_alert": True,
+        "has_sip_call": True,
+    },
+}
+
+DEFAULT_DEVICE_UI_FEATURES: dict[str, Any] = {
+    "door_count": 2,
+    "has_rtsp": True,
+    "has_touch_pass": False,
+    "has_power_alert": True,
+    "has_sip_call": True,
+}
+
+
+def resolve_device_features(
+    device_type: str, product_model: str | None
+) -> dict[str, Any]:
+    """Return the capability flags and the hardware layout of a device.
+
+    A model that is not listed assumes every capability, because hiding what the
+    device does report is worse than offering what it never reports.
+    """
+    features: dict[str, Any] = dict(
+        DEVICE_CAPABILITIES.get(product_model or "", DEFAULT_DEVICE_FEATURES)
+    )
+    features.update(DEVICE_TYPE_FLAG_OVERRIDES.get(device_type, {}))
+    features.update(
+        DEVICE_UI_FEATURES.get(product_model or "", DEFAULT_DEVICE_UI_FEATURES)
+    )
+    return features
+
 
 def as_int(value: Any) -> int | None:
     """Parse an int from a field that may arrive as a string."""
@@ -356,6 +471,25 @@ def parse_di_level(fields: dict[str, Any]) -> int | None:
     diEventState is unusable.
     """
     return as_int(fields.get(FIELD_DI_EVENT_STATE))
+
+
+def parse_di_report(fields: Mapping[str, Any]) -> tuple[int, int] | None:
+    """Parse a digital input report into (trigger mode, logical level).
+
+    The wiring mode is returned next to the level so callers can report how the
+    port is wired; the level itself is the logical state, because devices
+    already invert a normally closed port before reporting diEventState.
+    Returns None when diEventState is unusable.
+    """
+    level = as_int(fields.get(FIELD_DI_EVENT_STATE))
+    if level is None:
+        return None
+
+    trigger_mode = as_int(fields.get(FIELD_DI_TRIGGER_MODE))
+    if trigger_mode is None:
+        # An unparsable wiring setting must not mask the reported level
+        trigger_mode = DI_TRIGGER_MODE_NORMALLY_OPEN
+    return trigger_mode, level
 
 
 def parse_alarm_event(data: dict[str, Any]) -> dict[str, Any] | None:

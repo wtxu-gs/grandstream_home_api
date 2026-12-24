@@ -15,10 +15,14 @@ from grandstream_home_api import (
     DI_ACTIVE_LEVEL,
     DI_MODE_DOORBELL_CALL,
     DI_MODE_SLUGS,
+    DI_TRIGGER_MODE_NORMALLY_CLOSED,
+    DI_TRIGGER_MODE_NORMALLY_OPEN,
     NOTIFICATION_ALARM,
     NOTIFICATION_BIZ,
     as_int,
+    parse_di_report,
     parse_notification,
+    resolve_device_features,
 )
 
 
@@ -237,3 +241,43 @@ def test_parse_notification_admin_key() -> None:
     assert kind == NOTIFICATION_BIZ
     assert event["bizType"] == BIZ_TYPE_ADMIN_KEY
     assert event["description"] == BIZ_DESCRIPTIONS[BIZ_TYPE_ADMIN_KEY]
+
+
+def test_parse_di_report_reports_the_wiring_mode() -> None:
+    """The wiring mode comes back next to the level, string numbers included."""
+    assert parse_di_report({"diEventState": "1", "diTriggerMode": "1"}) == (
+        DI_TRIGGER_MODE_NORMALLY_CLOSED,
+        1,
+    )
+    assert parse_di_report({"diEventState": 0}) == (DI_TRIGGER_MODE_NORMALLY_OPEN, 0)
+    assert parse_di_report({"diEventState": "x", "diTriggerMode": "2"}) is None
+
+
+def test_gds3722_has_a_single_door_and_no_dedicated_keys() -> None:
+    """A GDS3722 drives one door, two digital inputs and no SIP calling."""
+    features = resolve_device_features("GDS", "GDS3722")
+
+    assert features["door_count"] == 1
+    assert features["has_sip_call"] is False
+    assert features["has_di_3"] is False
+    assert features["has_doorbell_key"] is False
+    assert features["has_admin_key"] is False
+
+
+def test_resolve_device_features_falls_back_to_the_line_defaults() -> None:
+    """An unlisted model keeps every capability so no event gets hidden."""
+    features = resolve_device_features("GDS", "GDS3799")
+
+    assert features["has_doorbell_key"] is True
+    assert features["has_di_3"] is True
+    assert features["has_sip_call"] is True
+    assert features["door_count"] == 2
+
+
+def test_resolve_device_features_applies_the_device_type_overrides() -> None:
+    """The device type overrides win over the model table."""
+    features = resolve_device_features("GSC", "GSC3560")
+
+    assert features["has_doorbell_key"] is False
+    assert features["has_call_key"] is True
+    assert features["has_power_alarm"] is True

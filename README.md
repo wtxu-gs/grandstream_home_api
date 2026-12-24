@@ -51,13 +51,18 @@ a consumer does not have to hardcode them:
 from grandstream_home_api import (
     ACCESS_TYPE_SLUGS,
     ALERT_TYPE_SLUGS,
-    DEVICE_CAPABILITIES,
-    DEVICE_TYPE_FLAG_OVERRIDES,
+    resolve_device_features,
 )
 
-features = dict(DEVICE_CAPABILITIES["GDS3725"])
-features.update(DEVICE_TYPE_FLAG_OVERRIDES["GDS"])
+features = resolve_device_features("GDS", "GDS3725")
 ```
+
+`resolve_device_features()` merges the per-model capability flags, the flags
+forced by the device type, and the hardware layout (door count, RTSP, touch
+pass, power alert, SIP calling) into one dictionary. A model that is not listed
+reports every capability, so a new device is never silently limited.
+`parse_di_report()` returns the `(trigger mode, level)` pair of a digital input,
+where `parse_di_level()` only returns the level.
 
 ### GNS NAS
 

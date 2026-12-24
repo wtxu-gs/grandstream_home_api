@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.11] - 2026-12-23
+
+### Added
+- `resolve_device_features()` merging the capability flags, the device type overrides and the hardware layout into one dictionary
+- `DEVICE_UI_FEATURES` and `DEFAULT_DEVICE_UI_FEATURES` with the door count, RTSP, touch pass, power alert and SIP calling support per model
+- `parse_di_report()` returning the wiring mode next to the logical level of a digital input
+- `DI_TRIGGER_MODE_NORMALLY_OPEN` and `FIELD_DI_TRIGGER_MODE` protocol constants
+- The GDS3722 in `DEVICE_CAPABILITIES` and `DEVICE_UI_FEATURES`: one door relay, two digital inputs, no doorbell key, no admin key, no programmable quick keys, no SIP calling, and no password, QR code or face recognition unlocking
+
+### Changed
+- `has_touch_pass` is False for every model and in `DEFAULT_DEVICE_UI_FEATURES`; Touch Pass support is not confirmed on any firmware revision yet
+- Bump version to 0.1.11
+
 ## [0.1.10] - 2026-12-17
 
 ### Added

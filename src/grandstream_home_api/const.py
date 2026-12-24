@@ -73,6 +73,7 @@ FIELD_QUICK_KEY_ID: Final[str] = "quickKeyId"
 FIELD_DI_INPUT_ID: Final[str] = "diInputId"
 FIELD_DI_MODE: Final[str] = "diMode"
 FIELD_DI_EVENT_STATE: Final[str] = "diEventState"
+FIELD_DI_TRIGGER_MODE: Final[str] = "diTriggerMode"
 
 # Field names used by the firmware in access and alert notifications
 FIELD_ACCESS_TYPE: Final[str] = "accessType"
@@ -93,6 +94,7 @@ DI_ACTIVE_LEVEL: Final[dict[int, int]] = {
     DI_MODE_DOOR_STATE: 0,
     DI_MODE_DOORBELL_CALL: 1,
 }
+DI_TRIGGER_MODE_NORMALLY_OPEN: Final[int] = 0
 DI_TRIGGER_MODE_NORMALLY_CLOSED: Final[int] = 1
 
 # Semantic names of the digital input wiring modes
