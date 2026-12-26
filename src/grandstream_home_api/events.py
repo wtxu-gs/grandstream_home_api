@@ -169,6 +169,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": False,
+        "has_indoor_unit": False,
+        "has_indoor_unit_remote": True,
     },
     "GDS3725": {
         "has_doorbell_key": True,
@@ -188,6 +190,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GDS3726": {
         "has_doorbell_key": True,
@@ -207,6 +211,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GDS3726Q": {
         "has_doorbell_key": False,
@@ -226,6 +232,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GDS3727": {
         "has_doorbell_key": True,
@@ -245,6 +253,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GDS3730": {
         "has_doorbell_key": True,
@@ -264,6 +274,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": True,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GDS3732": {
         "has_doorbell_key": True,
@@ -283,6 +295,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": True,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GSC3560": {
         "has_doorbell_key": False,
@@ -302,6 +316,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
     "GSC3565": {
         "has_doorbell_key": False,
@@ -321,6 +337,8 @@ DEVICE_CAPABILITIES: dict[str, dict[str, bool]] = {
         "has_admin_auth_failure_alarm": False,
         "has_abnormal_sound_alarm": False,
         "has_sd_card": True,
+        "has_indoor_unit": True,
+        "has_indoor_unit_remote": True,
     },
 }
 
@@ -345,6 +363,9 @@ DEFAULT_DEVICE_FEATURES: dict[str, bool] = {
     # No device firmware reports abnormal sound alarms yet, enable per model once supported
     "has_abnormal_sound_alarm": False,
     "has_sd_card": True,
+    # Only the GDS3722 lacks a local indoor unit interface
+    "has_indoor_unit": True,
+    "has_indoor_unit_remote": True,
 }
 
 # Capability flags forced by the device type, regardless of the product model.

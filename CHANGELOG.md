@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.13] - 2026-12-26
+
+### Added
+- `has_indoor_unit` and `has_indoor_unit_remote` capability flags in `DEVICE_CAPABILITIES` for every model and in `DEFAULT_DEVICE_FEATURES`, gating the door access types reported by a local and by a remote indoor unit
+
+### Changed
+- The GDS3722 reports `has_indoor_unit` False: its firmware has no local indoor unit interface, while a remote indoor unit still opens the door
+
 ## [0.1.12] - 2026-12-24
 
 ### Added

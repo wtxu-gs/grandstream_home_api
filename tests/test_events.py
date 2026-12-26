@@ -10,6 +10,7 @@ from grandstream_home_api import (
     BIZ_TYPE_DI_STATE,
     BIZ_TYPE_DOORBELL,
     BIZ_TYPE_QUICK_KEY,
+    DEFAULT_DEVICE_FEATURES,
     DEVICE_CAPABILITIES,
     DEVICE_TYPE_FLAG_OVERRIDES,
     DI_ACTIVE_LEVEL,
@@ -262,6 +263,19 @@ def test_gds3722_has_a_single_door_and_no_dedicated_keys() -> None:
     assert features["has_di_3"] is False
     assert features["has_doorbell_key"] is False
     assert features["has_admin_key"] is False
+    assert features["has_indoor_unit"] is False
+    assert features["has_indoor_unit_remote"] is True
+
+
+def test_only_the_gds3722_lacks_the_local_indoor_unit() -> None:
+    """Every other model reports door opens from a local and a remote indoor unit."""
+    without_local = {
+        model for model, flags in DEVICE_CAPABILITIES.items() if not flags["has_indoor_unit"]
+    }
+    assert without_local == {"GDS3722"}
+    assert all(flags["has_indoor_unit_remote"] for flags in DEVICE_CAPABILITIES.values())
+    assert DEFAULT_DEVICE_FEATURES["has_indoor_unit"] is True
+    assert DEFAULT_DEVICE_FEATURES["has_indoor_unit_remote"] is True
 
 
 def test_resolve_device_features_falls_back_to_the_line_defaults() -> None:
