@@ -20,7 +20,12 @@ from grandstream_home_api.const import (
     BIZ_TYPE_QUICK_KEY,
     DEVICE_TYPE_GDS,
     DEVICE_TYPE_GSC,
+    DI_ACTIVE_LEVEL,
+    DI_INPUT_IDS,
     DI_MODE_DOORBELL_CALL,
+    DI_MODE_SLUGS,
+    DI_MODE_SLUGS_BY_MODE,
+    DI_QUICK_KEY_MODE_SLUGS,
     DI_TRIGGER_MODE_NORMALLY_OPEN,
     EVENT_TYPE_ACCESS,
     EVENT_TYPE_ALERT,
@@ -30,6 +35,7 @@ from grandstream_home_api.const import (
     FIELD_BIZ_TYPE,
     FIELD_DETAIL_MAP,
     FIELD_DI_EVENT_STATE,
+    FIELD_DI_INPUT_ID,
     FIELD_DI_MODE,
     FIELD_DI_TRIGGER_MODE,
 )
@@ -489,6 +495,85 @@ def resolve_device_features(
     return features
 
 
+_EVENT_CAPABILITY_FLAGS: tuple[str, ...] = (
+    "has_di_3",
+    "has_doorbell_key",
+    "has_admin_key",
+    "has_call_key",
+    "has_quick_key",
+    "has_qr_code_unlock",
+    "has_bluetooth",
+    "has_nfc",
+    "has_rfid",
+    "has_duress_alarm",
+    "has_anti_tamper",
+    "has_person_stay_alarm",
+    "has_security_mode",
+    "has_password_unlock",
+    "has_face_recognition",
+    "has_admin_auth_failure_alarm",
+    "has_abnormal_sound_alarm",
+    "has_sd_card",
+    "has_indoor_unit",
+    "has_indoor_unit_remote",
+    "has_power_alarm",
+    "has_sip_call",
+    "has_touch_pass",
+)
+
+# Capability flags for unknown models: every event gate is open, unlike
+# DEFAULT_DEVICE_FEATURES which keeps dedicated quick keys off by default.
+DEFAULT_EVENT_CAPABILITIES: dict[str, bool] = dict.fromkeys(
+    _EVENT_CAPABILITY_FLAGS, True
+)
+
+
+def resolve_event_capabilities(
+    device_type: str, product_model: str | None
+) -> dict[str, bool]:
+    """Return the boolean capability flags that gate device events.
+
+    An unlisted model assumes every capability so a reported event is never
+    hidden. Only boolean event gates are returned, not UI layout values.
+    """
+    features: dict[str, bool] = dict(
+        DEVICE_CAPABILITIES.get(product_model or "", DEFAULT_EVENT_CAPABILITIES)
+    )
+    features.update(DEVICE_TYPE_FLAG_OVERRIDES.get(device_type, {}))
+    ui_features = DEVICE_UI_FEATURES.get(product_model or "", {})
+    if (sip := ui_features.get("has_sip_call")) is not None:
+        features["has_sip_call"] = bool(sip)
+    if (touch := ui_features.get("has_touch_pass")) is not None:
+        features["has_touch_pass"] = bool(touch)
+    return features
+
+
+def resolve_di_mode_slugs(features: Mapping[str, Any]) -> list[str]:
+    """Return the digital input mode slugs supported by the resolved features.
+
+    A doorbell call needs a doorbell key and SIP calling to place the call, and
+    a simulated quick key call needs quick keys; other modes have no key gate.
+    """
+    modes: list[str] = []
+    for slug in DI_MODE_SLUGS:
+        if slug == "doorbell" and not (
+            features.get("has_doorbell_key", True)
+            and features.get("has_sip_call", True)
+        ):
+            continue
+        modes.append(slug)
+    if features.get("has_quick_key", False):
+        modes.extend(DI_QUICK_KEY_MODE_SLUGS)
+    return modes
+
+
+def supported_di_ports(features: Mapping[str, Any]) -> list[int]:
+    """Return the digital input port numbers available on the device."""
+    return [
+        port for port in DI_INPUT_IDS if port != 3 or features.get("has_di_3", False)
+    ]
+
+
 def as_int(value: Any) -> int | None:
     """Parse an int from a field that may arrive as a string."""
     try:
@@ -513,6 +598,37 @@ def parse_di_level(fields: dict[str, Any]) -> int | None:
     diEventState is unusable.
     """
     return as_int(fields.get(FIELD_DI_EVENT_STATE))
+
+
+def is_di_level_active(mode: int, level: int) -> bool | None:
+    """Return whether a level activates the DI mode, or None for an unknown mode."""
+    active_level = DI_ACTIVE_LEVEL.get(mode)
+    if active_level is None:
+        return None
+    return level == active_level
+
+
+def parse_di_event(data: Mapping[str, Any]) -> tuple[int, str, bool] | None:
+    """Parse a digital input biz payload into (port, mode slug, active).
+
+    Returns None when the payload is not a digital input event or a field
+    needed to interpret it is missing or unusable.
+    """
+    if str(data.get(FIELD_BIZ_TYPE)) != BIZ_TYPE_DI_STATE:
+        return None
+
+    mode = as_int(data.get(FIELD_DI_MODE))
+    port = as_int(data.get(FIELD_DI_INPUT_ID))
+    level = as_int(data.get(FIELD_DI_EVENT_STATE))
+    if mode is None or port is None or level is None:
+        return None
+
+    mode_slug = DI_MODE_SLUGS_BY_MODE.get(mode)
+    active = is_di_level_active(mode, level)
+    if mode_slug is None or active is None:
+        return None
+
+    return port, mode_slug, active
 
 
 def parse_di_report(fields: Mapping[str, Any]) -> tuple[int, int] | None:

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.14] - 2026-12-30
+
+### Added
+- `DI_MODE_QUICK_KEY1_CALL` to `DI_MODE_QUICK_KEY4_CALL` (modes 6-9), `DI_QUICK_KEY_MODE_SLUGS` (kept separate from `DI_MODE_SLUGS` so existing consumers of `DI_MODE_SLUGS` are unaffected), their `DI_ACTIVE_LEVEL` entries and the combined reverse map `DI_MODE_SLUGS_BY_MODE`
+- `resolve_event_capabilities(device_type, product_model)` returning the boolean event gate flags with all-True defaults for unlisted models
+- `resolve_di_mode_slugs(features)` and `supported_di_ports(features)` resolving the DI modes and ports offered for resolved features
+- `is_di_level_active(mode, level)` and `parse_di_event(data)` for DI active-level lookup and `(port, mode_slug, active)` payload parsing
+
 ## [0.1.13] - 2026-12-26
 
 ### Added

@@ -64,6 +64,17 @@ reports every capability, so a new device is never silently limited.
 `parse_di_report()` returns the `(trigger mode, level)` pair of a digital input,
 where `parse_di_level()` only returns the level.
 
+For digital input events, `parse_di_event()` parses a biz payload into
+`(port, mode slug, active)` (or None for non-DI or incomplete payloads),
+`is_di_level_active()` checks a level against `DI_ACTIVE_LEVEL`, and
+`resolve_di_mode_slugs()` plus `supported_di_ports()` return the mode slugs and
+ports a device supports. `resolve_event_capabilities()` returns just the
+boolean event gate flags (keeping every gate open for an unlisted model), to be
+passed to `resolve_di_mode_slugs()` and `supported_di_ports()`.
+Quick key call modes (diMode 6-9) are exported in `DI_QUICK_KEY_MODE_SLUGS`,
+separately from `DI_MODE_SLUGS` so older consumers of `DI_MODE_SLUGS` keep seeing
+only wiring modes; `DI_MODE_SLUGS_BY_MODE` maps all eight modes back to slugs.
+
 ### GNS NAS
 
 ```python

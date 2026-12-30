@@ -88,19 +88,39 @@ DI_MODE_ALARM: Final[int] = 1
 DI_MODE_OPEN_SIGNAL: Final[int] = 2
 DI_MODE_DOOR_STATE: Final[int] = 4
 DI_MODE_DOORBELL_CALL: Final[int] = 5
+DI_MODE_QUICK_KEY1_CALL: Final[int] = 6
+DI_MODE_QUICK_KEY2_CALL: Final[int] = 7
+DI_MODE_QUICK_KEY3_CALL: Final[int] = 8
+DI_MODE_QUICK_KEY4_CALL: Final[int] = 9
 DI_ACTIVE_LEVEL: Final[dict[int, int]] = {
     DI_MODE_ALARM: 1,
     DI_MODE_OPEN_SIGNAL: 1,
     DI_MODE_DOOR_STATE: 0,
     DI_MODE_DOORBELL_CALL: 1,
+    DI_MODE_QUICK_KEY1_CALL: 1,
+    DI_MODE_QUICK_KEY2_CALL: 1,
+    DI_MODE_QUICK_KEY3_CALL: 1,
+    DI_MODE_QUICK_KEY4_CALL: 1,
 }
 DI_TRIGGER_MODE_NORMALLY_OPEN: Final[int] = 0
 DI_TRIGGER_MODE_NORMALLY_CLOSED: Final[int] = 1
 
-# Semantic names of the digital input wiring modes
+# Semantic names of the digital input wiring modes. Kept to wiring modes only
+# so older consumers iterating it never pick up simulated quick key calls.
 DI_MODE_SLUGS: Final[dict[str, int]] = {
     "alarm": DI_MODE_ALARM,
     "open_signal": DI_MODE_OPEN_SIGNAL,
     "door_sensor": DI_MODE_DOOR_STATE,
     "doorbell": DI_MODE_DOORBELL_CALL,
+}
+DI_QUICK_KEY_MODE_SLUGS: Final[dict[str, int]] = {
+    "quick_key_1": DI_MODE_QUICK_KEY1_CALL,
+    "quick_key_2": DI_MODE_QUICK_KEY2_CALL,
+    "quick_key_3": DI_MODE_QUICK_KEY3_CALL,
+    "quick_key_4": DI_MODE_QUICK_KEY4_CALL,
+}
+
+# Reverse lookup of all DI modes (wiring and quick key call) keyed by diMode
+DI_MODE_SLUGS_BY_MODE: Final[dict[int, str]] = {
+    mode: slug for slug, mode in {**DI_MODE_SLUGS, **DI_QUICK_KEY_MODE_SLUGS}.items()
 }

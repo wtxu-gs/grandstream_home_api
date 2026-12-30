@@ -1,5 +1,7 @@
 """Tests for the notification parsing helpers."""
 
+import pytest
+
 from grandstream_home_api import (
     ACCESS_TYPE_DESCRIPTIONS,
     ACCESS_TYPE_SLUGS,
@@ -15,15 +17,23 @@ from grandstream_home_api import (
     DEVICE_TYPE_FLAG_OVERRIDES,
     DI_ACTIVE_LEVEL,
     DI_MODE_DOORBELL_CALL,
+    DI_MODE_QUICK_KEY1_CALL,
     DI_MODE_SLUGS,
+    DI_MODE_SLUGS_BY_MODE,
+    DI_QUICK_KEY_MODE_SLUGS,
     DI_TRIGGER_MODE_NORMALLY_CLOSED,
     DI_TRIGGER_MODE_NORMALLY_OPEN,
     NOTIFICATION_ALARM,
     NOTIFICATION_BIZ,
     as_int,
+    is_di_level_active,
+    parse_di_event,
     parse_di_report,
     parse_notification,
     resolve_device_features,
+    resolve_di_mode_slugs,
+    resolve_event_capabilities,
+    supported_di_ports,
 )
 
 
@@ -270,10 +280,14 @@ def test_gds3722_has_a_single_door_and_no_dedicated_keys() -> None:
 def test_only_the_gds3722_lacks_the_local_indoor_unit() -> None:
     """Every other model reports door opens from a local and a remote indoor unit."""
     without_local = {
-        model for model, flags in DEVICE_CAPABILITIES.items() if not flags["has_indoor_unit"]
+        model
+        for model, flags in DEVICE_CAPABILITIES.items()
+        if not flags["has_indoor_unit"]
     }
     assert without_local == {"GDS3722"}
-    assert all(flags["has_indoor_unit_remote"] for flags in DEVICE_CAPABILITIES.values())
+    assert all(
+        flags["has_indoor_unit_remote"] for flags in DEVICE_CAPABILITIES.values()
+    )
     assert DEFAULT_DEVICE_FEATURES["has_indoor_unit"] is True
     assert DEFAULT_DEVICE_FEATURES["has_indoor_unit_remote"] is True
 
@@ -295,3 +309,133 @@ def test_resolve_device_features_applies_the_device_type_overrides() -> None:
     assert features["has_doorbell_key"] is False
     assert features["has_call_key"] is True
     assert features["has_power_alarm"] is True
+
+
+def test_quick_key_call_modes_and_reverse_map() -> None:
+    """Quick key calls stay out of DI_MODE_SLUGS and map to active level 1."""
+    assert list(DI_MODE_SLUGS) == ["alarm", "open_signal", "door_sensor", "doorbell"]
+    assert DI_QUICK_KEY_MODE_SLUGS == {
+        "quick_key_1": 6,
+        "quick_key_2": 7,
+        "quick_key_3": 8,
+        "quick_key_4": 9,
+    }
+    assert DI_QUICK_KEY_MODE_SLUGS["quick_key_1"] == DI_MODE_QUICK_KEY1_CALL
+    assert all(DI_ACTIVE_LEVEL[mode] == 1 for mode in range(6, 10))
+    all_slugs = {**DI_MODE_SLUGS, **DI_QUICK_KEY_MODE_SLUGS}
+    assert all(DI_MODE_SLUGS_BY_MODE[mode] == slug for slug, mode in all_slugs.items())
+
+
+@pytest.mark.parametrize(
+    ("device_type", "product_model", "expected_modes", "expected_ports"),
+    [
+        pytest.param(
+            "GDS",
+            "GDS3726Q",
+            [
+                "alarm",
+                "open_signal",
+                "door_sensor",
+                "quick_key_1",
+                "quick_key_2",
+                "quick_key_3",
+                "quick_key_4",
+            ],
+            [1, 2, 3],
+            id="quick-key-without-doorbell",
+        ),
+        pytest.param(
+            "GDS",
+            "GDS3725",
+            ["alarm", "open_signal", "door_sensor", "doorbell"],
+            [1, 2, 3],
+            id="doorbell-without-quick-key",
+        ),
+        pytest.param(
+            "GDS",
+            "GDS3722",
+            ["alarm", "open_signal", "door_sensor"],
+            [1, 2],
+            id="gds3722-two-ports-no-doorbell-no-quick-key",
+        ),
+        pytest.param(
+            "GSC",
+            "GSC3560",
+            ["alarm", "open_signal", "door_sensor"],
+            [1, 2],
+            id="gsc3560-overrides-hide-doorbell-quick-key-and-di3",
+        ),
+        pytest.param(
+            "GDS",
+            "GDS3799",
+            [
+                "alarm",
+                "open_signal",
+                "door_sensor",
+                "doorbell",
+                "quick_key_1",
+                "quick_key_2",
+                "quick_key_3",
+                "quick_key_4",
+            ],
+            [1, 2, 3],
+            id="unknown-model-assumes-everything",
+        ),
+    ],
+)
+def test_di_modes_and_ports_follow_the_features(
+    device_type: str,
+    product_model: str,
+    expected_modes: list[str],
+    expected_ports: list[int],
+) -> None:
+    """DI modes and ports follow doorbell key, SIP, quick key and DI 3 flags."""
+    features = resolve_event_capabilities(device_type, product_model)
+    assert resolve_di_mode_slugs(features) == expected_modes
+    assert supported_di_ports(features) == expected_ports
+    assert all(isinstance(value, bool) for value in features.values())
+    assert "door_count" not in features
+
+
+def test_doorbell_di_requires_sip_call_even_with_a_doorbell_key() -> None:
+    """A doorbell key alone is not enough when the model cannot make SIP calls."""
+    assert resolve_di_mode_slugs(
+        {"has_doorbell_key": True, "has_sip_call": False, "has_quick_key": False}
+    ) == ["alarm", "open_signal", "door_sensor"]
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        (
+            {"bizType": "4", "diInputId": "2", "diMode": 6, "diEventState": 1},
+            (2, "quick_key_1", True),
+        ),
+        (
+            {"bizType": 4, "diInputId": 3, "diMode": "9", "diEventState": 0},
+            (3, "quick_key_4", False),
+        ),
+        (
+            {"bizType": "4", "diInputId": 1, "diMode": 4, "diEventState": 0},
+            (1, "door_sensor", True),
+        ),
+        ({"bizType": "3", "diInputId": 1, "diMode": 1, "diEventState": 1}, None),
+        ({"bizType": "4", "diMode": 1, "diEventState": 1}, None),
+        ({"bizType": "4", "diInputId": 1, "diEventState": 1}, None),
+        ({"bizType": "4", "diInputId": 1, "diMode": 99, "diEventState": 1}, None),
+        ({"bizType": "4", "diInputId": 1, "diMode": 1}, None),
+    ],
+)
+def test_parse_di_event(
+    fields: dict[str, object], expected: tuple[int, str, bool] | None
+) -> None:
+    """A DI biz payload parses into port, mode slug and active flag."""
+    assert parse_di_event(fields) == expected
+
+
+def test_is_di_level_active() -> None:
+    """Active levels follow DI_ACTIVE_LEVEL and reject unknown modes."""
+    assert is_di_level_active(4, 0) is True
+    assert is_di_level_active(4, 1) is False
+    assert is_di_level_active(6, 1) is True
+    assert is_di_level_active(99, 1) is None
